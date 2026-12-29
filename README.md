@@ -11,6 +11,18 @@ Merge M8 turns a pull request into a review brief: what changed, which issues ne
 
 The report leads with review priorities and shows the diff size and requested reviewers in one compact snapshot. Reviewers can expand the changed-file walkthrough or inspect overlapping PRs, sensitive artifacts, and ownership estimates. A file overlap is a coordination signal, not a confirmed merge conflict.
 
+<details>
+<summary>See a live pull request screenshot</summary>
+
+<!-- live-report-screenshot:start -->
+
+![Merge M8 report on pull request #22 with the changed-file walkthrough expanded](./assets/live-pr-walkthrough.png)
+
+[Open the original GitHub comment](https://github.com/Voyrox/Merge-M8/pull/22#issuecomment-8188407573).
+<!-- live-report-screenshot:end -->
+
+</details>
+
 ## Install
 
 Add `.github/workflows/merge-m8.yml` to your repository:
@@ -87,4 +99,24 @@ bun install --frozen-lockfile
 bun run lint
 bun run format
 bun run test
+```
+
+### Refresh the README screenshots
+
+```sh
+bun run screenshots
+```
+
+This installs Playwright Chromium if needed and renders the light and dark previews from the current report code. To also capture a public GitHub report with its walkthrough expanded and update the README's source link, pass the report comment's permalink:
+
+```sh
+bun run screenshots --comment 'https://github.com/Voyrox/Merge-M8/pull/22#issuecomment-8188407573'
+```
+
+On GitHub, run **Actions → Refresh report screenshots** to download the PNGs and README as an artifact. Enable **Open a pull request** to have the workflow publish a PR when files change. PR creation requires either the repository's **Allow GitHub Actions to create and approve pull requests** setting or a `PREVIEW_PR_TOKEN` secret with Contents and Pull requests write access.
+
+From the GitHub CLI, request the same workflow with:
+
+```sh
+gh workflow run refresh-report-screenshots.yml -f open_pr=true
 ```
