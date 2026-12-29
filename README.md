@@ -14,6 +14,15 @@ The report leads with review priorities and shows the diff size and requested re
 - **Changed-file walkthrough:** See which files changed, grouped by area.
 - **Risk evidence and ownership:** Inspect overlapping pull requests, flagged filenames, and recent contributors. A file overlap is a coordination signal, not a confirmed merge conflict.
 
+<details>
+<summary>See a live pull request screenshot</summary>
+
+![Merge M8 report on pull request #22 with the changed-file walkthrough expanded](./assets/live-pr-walkthrough.png)
+
+[Open the original GitHub comment](https://github.com/Voyrox/Merge-M8/pull/22#issuecomment-8188407573).
+
+</details>
+
 ## Install
 
 Add `.github/workflows/merge-m8.yml` to your repository:
