@@ -9,7 +9,10 @@ Merge M8 turns a pull request into a review brief: what changed, which issues ne
   <img src="./assets/image.png" alt="Merge M8 pull request review showing a risk callout, three review priorities, a change snapshot, and expandable walkthrough and risk evidence">
 </picture>
 
-The report leads with review priorities and shows the diff size and requested reviewers in one compact snapshot. Reviewers can expand the changed-file walkthrough or inspect overlapping PRs, sensitive artifacts, and ownership estimates. A file overlap is a coordination signal, not a confirmed merge conflict.
+The report leads with review priorities and shows the diff size and requested reviewers in one compact snapshot.
+
+- **Changed-file walkthrough:** See which files changed, grouped by area.
+- **Risk evidence and ownership:** Inspect overlapping pull requests, flagged filenames, and recent contributors. A file overlap is a coordination signal, not a confirmed merge conflict.
 
 ## Install
 
