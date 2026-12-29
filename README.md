@@ -4,13 +4,12 @@ Merge M8 turns a pull request into a review brief: what changed, which issues ne
 
 ## What reviewers see
 
-> **🟠 Medium change risk** · Safety score **68/100** · Open for review
->
-> - **Overlapping changes:** Coordinate merge order with #41 and check the shared files.
-> - **Public interface changed:** Ask a reviewer to check compatibility.
-> - **No test files changed:** Confirm existing coverage or add tests for the changed behavior.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/report-dark.png">
+  <img src="./assets/image.png" alt="Merge M8 pull request review showing a risk callout, three review priorities, a change snapshot, and expandable walkthrough and risk evidence">
+</picture>
 
-Below the priorities, reviewers get the diff size, affected areas, and requested reviewers. An expandable section shows the overlapping PRs, sensitive files, recent contributors, and ownership estimates. Overlap means the PRs edited the same files; it does not prove a merge conflict. Risk and ownership are estimates for planning a review.
+The report leads with review priorities and shows the diff size and requested reviewers in one compact snapshot. Reviewers can expand the changed-file walkthrough or inspect overlapping PRs, sensitive artifacts, and ownership estimates. A file overlap is a coordination signal, not a confirmed merge conflict.
 
 ## Install
 
@@ -46,17 +45,14 @@ jobs:
       group: merge-m8-${{ github.event.pull_request.number }}
       cancel-in-progress: true
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
       - uses: Voyrox/Merge-M8@main
 ```
 
-This example tracks `main`; pin the action to a release tag or commit SHA for repeatable runs. Full checkout history is needed for churn and ownership calculations. The job skips fork and Dependabot PRs because their default workflow token cannot post comments.
+This example tracks `main`; pin the action to a release tag or commit SHA for repeatable runs. The action sets up Bun automatically. Full checkout history is needed for churn and ownership calculations. The job skips fork and Dependabot PRs because their default workflow token cannot post comments.
 
 ## Configure
 
@@ -84,7 +80,7 @@ Patterns are case-insensitive regular expressions matched against file paths. A 
 
 ## Develop
 
-Use Node.js 24 or later and Bun:
+Use Bun 1.5 or later:
 
 ```sh
 bun install --frozen-lockfile

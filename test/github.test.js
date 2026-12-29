@@ -1,8 +1,10 @@
 const assert = require("node:assert/strict");
-const { test } = require("node:test");
+const { test, spyOn, afterEach, mock } = require("bun:test");
 const { createGitHubClient } = require("../lib/core/github");
 
-test("reads later pages for files, commits, and the existing report comment", async (t) => {
+afterEach(() => mock.restore());
+
+test("reads later pages for files, commits, and the existing report comment", async () => {
   const repo = "https://api.github.com/repos/example/project";
   const firstPage = "per_page=100";
   const responses = new Map([
@@ -20,7 +22,7 @@ test("reads later pages for files, commits, and the existing report comment", as
     ["/issues/2/comments", [{}]],
   ]);
 
-  const fetchMock = t.mock.method(globalThis, "fetch", async (url) => {
+  const fetchMock = spyOn(globalThis, "fetch").mockImplementation(async (url) => {
     assert.ok(url.startsWith(repo));
     const endpoint = url.slice(repo.length);
     assert.ok(responses.has(endpoint), `Unexpected request: ${endpoint}`);
@@ -37,9 +39,7 @@ test("reads later pages for files, commits, and the existing report comment", as
 
   await github.upsertComment(1, "Updated report");
   await github.upsertComment(2, "New report");
-  const writes = fetchMock.mock.calls
-    .map(({ arguments: args }) => args)
-    .filter(([, options]) => options.method);
+  const writes = fetchMock.mock.calls.filter(([, options]) => options.method);
   assert.equal(writes.length, 2);
   assert.deepEqual(
     writes.map(([url, { method, body }]) => [url, method, JSON.parse(body).body]),

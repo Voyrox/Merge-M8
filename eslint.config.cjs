@@ -8,6 +8,7 @@ module.exports = [
       sourceType: "commonjs",
       globals: {
         __dirname: "readonly",
+        Bun: "readonly",
         process: "readonly",
         console: "readonly",
         fetch: "readonly",
