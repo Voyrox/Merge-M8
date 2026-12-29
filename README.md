@@ -113,10 +113,4 @@ This installs Playwright Chromium if needed and renders the light and dark previ
 bun run screenshots --comment 'https://github.com/Voyrox/Merge-M8/pull/22#issuecomment-8188407573'
 ```
 
-On GitHub, run **Actions → Refresh report screenshots** to download the PNGs and README as an artifact. Enable **Open a pull request** to have the workflow publish a PR when files change. PR creation requires either the repository's **Allow GitHub Actions to create and approve pull requests** setting or a `PREVIEW_PR_TOKEN` secret with Contents and Pull requests write access.
-
-From the GitHub CLI, request the same workflow with:
-
-```sh
-gh workflow run refresh-report-screenshots.yml -f open_pr=true
-```
+The command updates files locally. Review the changes before committing the images and README.
