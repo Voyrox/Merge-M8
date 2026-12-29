@@ -57,6 +57,7 @@ test("does not recommend test changes for a documentation-only PR", () => {
   const output = report();
   assert.match(output, /No specific review priorities flagged/);
   assert.match(output, /Documentation · 1 file/);
+  assert.match(output, /\| Scope \| \*\*1 file\*\* · \*\*2 commits\*\* \|/);
   assert.match(output, /` README\.md `/);
   assert.doesNotMatch(output, /Confirm existing coverage/);
 });
