@@ -1,155 +1,94 @@
 # Merge M8
 
-Merge M8 posts a concise, actionable report directly on the PR to accelerate resolution and reduce review thrash.
+Merge M8 turns a pull request into a review brief: what changed, which issues need attention, and who is already on the review. It updates one PR comment as the work changes and puts the same brief in the Actions run summary.
 
-### What does it do?
+## What reviewers see
 
-- Rapid risk snapshot (score, churn, risky files)
-- Conflict detection across open PRs
-- Sensitive artifact detection with remediation prompts
-- Ownership and bus-factor context for better reviewer assignment
-- Fatigue signal to balance review load
+> **🟠 Medium change risk** · Safety score **68/100** · Open for review
+>
+> - **Overlapping changes:** Coordinate merge order with #41 and check the shared files.
+> - **Public interface changed:** Ask a reviewer to check compatibility.
+> - **No test files changed:** Confirm existing coverage or add tests for the changed behavior.
 
-### What the report includes
+Below the priorities, reviewers get the diff size, affected areas, and requested reviewers. An expandable section shows the overlapping PRs, sensitive files, recent contributors, and ownership estimates. Overlap means the PRs edited the same files; it does not prove a merge conflict. Risk and ownership are estimates for planning a review.
 
-- Risk assessment and status
-- Blast radius by domain (with counts)
-- Possible conflicts with other open PRs
-- Sensitive artifacts flagged with reasons
-- Ownership and bus factor for touched files
-- Fatigue signal and changed-files summary
+## Install
 
-### Snapshot
-![Example Merge M8 Report](./assets/image.png)
-
-### Installation
-
-1. Create a new workflow file in your repository under `.github/workflows/Merge-M8.yml` (you can name it whatever you like).
-2. Copy and paste the following snippet into your workflow:
+Add `.github/workflows/merge-m8.yml` to your repository:
 
 ```yaml
-name: "Merge M8"
+name: Merge M8
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
-  workflow_dispatch: {}
+    types:
+      [
+        opened,
+        synchronize,
+        reopened,
+        ready_for_review,
+        converted_to_draft,
+        review_requested,
+        review_request_removed,
+      ]
 
 permissions:
-  contents: write
+  contents: read
   pull-requests: write
 
 jobs:
-  merge_m8:
-    name: "Merge automation"
+  report:
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
+    concurrency:
+      group: merge-m8-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
     steps:
-      - name: "Checkout (full history)"
-        uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-
-      - name: "Run Merge M8"
-        uses: Voyrox/Merge-M8@v1.0.7
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TZ: America/New_York # optional override (default: Australia/Sydney)
-          dangerousPatterns: |
-            banned:
-              - pattern: ^\.env$
-                reason: Dotenv file
-              - pattern: ^\.env\..+$
-                reason: Dotenv file
-              - pattern: secrets?
-                reason: Contains secrets
-              - pattern: credentials?
-                reason: Contains credentials
-              - pattern: \.pem$
-                reason: Private key
-              - pattern: \.key$
-                reason: Private key
-              - pattern: \.p12$
-                reason: Private key
-              - pattern: \.pfx$
-                reason: Private key
-              - pattern: \.crt$
-                reason: Certificate
-              - pattern: \.csr$
-                reason: Certificate
-              - pattern: \.der$
-                reason: Certificate
-              - pattern: \.jks$
-                reason: Keystore
-              - pattern: \.p8$
-                reason: Private key
-              - pattern: id_rsa
-                reason: SSH private key
-              - pattern: serviceAccountKey\.json$
-                reason: Cloud credentials
-              - pattern: google-services\.json$
-                reason: Mobile app credentials
-              - pattern: GoogleService-Info\.plist$
-                reason: Mobile app credentials
-              - pattern: \.aws/credentials$
-                reason: Cloud credentials
-              - pattern: \.npmrc$
-                reason: Registry credentials
-              - pattern: \.pypirc$
-                reason: Registry credentials
-              - pattern: \.firebase/
-                reason: Cloud credentials
-              - pattern: \.supabase/
-                reason: Cloud credentials
-              - pattern: \.expo/
-                reason: App credentials
-              - pattern: \.gradle/
-                reason: Build secrets
-              - pattern: \.keystore$
-                reason: Keystore
-              - pattern: terraform\.tfvars$
-                reason: Terraform secrets
-              - pattern: docker-compose\.override\.ya?ml$
-                reason: Service credentials
-              - pattern: config/.*secret.*
-                reason: Secrets in config
-              - pattern: \.sqlite$
-                reason: Local database
-              - pattern: \.db$
-                reason: Local database
-              - pattern: \.log$
-                reason: Log output
-              - pattern: \.ipynb_checkpoints/
-                reason: Notebook checkpoint
-              - pattern: \.vscode/settings\.json$
-                reason: IDE settings
-              - pattern: \.idea/
-                reason: IDE settings
-              - pattern: node_modules/
-                reason: Vendored dependencies
-              - pattern: venv/
-                reason: Virtualenv
-              - pattern: coverage/
-                reason: Coverage output
-              - pattern: \.nyc_output/
-                reason: Coverage output
-              - pattern: dist/
-                reason: Build output
-              - pattern: Thumbs\.db$
-                reason: OS artifact
-              - pattern: \.DS_Store$
-                reason: OS artifact
-
-            allowed:
-              - pattern: ^\.env\.example$
-              - pattern: \.example$
-              - pattern: sample
-              - pattern: fixtures?
-              - pattern: test-data
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: Voyrox/Merge-M8@main
 ```
-All done! You're now ready to use the action 🎉
 
-### Inputs
+This example tracks `main`; pin the action to a release tag or commit SHA for repeatable runs. Full checkout history is needed for churn and ownership calculations. The job skips fork and Dependabot PRs because their default workflow token cannot post comments.
 
-- `github_token` (required, default `${{ github.token }}`): token with permissions to read PRs and post comments.
-- `timeZone` (optional, default `Australia/Sydney`): sets `TZ` for developer time calculations.
-- `dangerousPatterns` (optional): YAML string to override sensitive file patterns. Or overriden with `dangerous-patterns.yml` in the repo root.
+## Configure
+
+| Input               | Default                                   | Purpose                                                     |
+| ------------------- | ----------------------------------------- | ----------------------------------------------------------- |
+| `github_token`      | `${{ github.token }}`                     | Read pull requests and create or update the report comment. |
+| `timeZone`          | `Australia/Sydney`                        | IANA time zone used to calculate late-night activity.       |
+| `dangerousPatterns` | [Bundled rules](./dangerous-patterns.yml) | Optional YAML that customizes sensitive-file rules.         |
+
+To customize rules, add a `dangerous-patterns.yml` file to the root of the repository running the action, or set `dangerousPatterns` under `with:` to take precedence:
+
+```yaml
+- uses: Voyrox/Merge-M8@main
+  with:
+    timeZone: America/New_York
+    dangerousPatterns: |
+      banned:
+        - pattern: ^config/local\.json$
+          reason: Local configuration
+      allowed:
+        - \.example$
+```
+
+Patterns are case-insensitive regular expressions matched against file paths. A section with at least one valid pattern replaces the corresponding bundled section. Matching allow rules take precedence over banned rules.
+
+## Develop
+
+Use Node.js 24 or later and Bun:
+
+```sh
+bun install --frozen-lockfile
+bun run lint
+bun run format
+bun run test
+```

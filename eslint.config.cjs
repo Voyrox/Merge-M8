@@ -1,27 +1,20 @@
 const js = require("@eslint/js");
+const prettier = require("eslint-config-prettier");
 
 module.exports = [
   js.configs.recommended,
   {
     languageOptions: {
-      ecmaVersion: 2022,
-      sourceType: "script",
+      sourceType: "commonjs",
       globals: {
-        require: "readonly",
-        module: "readonly",
+        __dirname: "readonly",
         process: "readonly",
         console: "readonly",
         fetch: "readonly",
+        Response: "readonly",
+        URL: "readonly",
       },
     },
-    linterOptions: {
-      reportUnusedDisableDirectives: true,
-    },
-    rules: {
-      "no-unused-vars": "off",
-      "no-empty": "off",
-      "no-console": "off",
-      "no-useless-escape": "off",
-    },
   },
+  prettier,
 ];
