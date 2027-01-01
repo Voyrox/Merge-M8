@@ -13,12 +13,16 @@
     "lint": "bun --bun x eslint .",
     "format": "bun --bun x prettier --check .",
     "format:write": "bun --bun x prettier --write .",
+    "screenshots": "bun --bun x playwright install chromium --only-shell && bun scripts/refresh-screenshots.js",
     "test": "bun test"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
+    "github-markdown-css": "5.9.0",
+    "marked": "18.4.5",
+    "playwright": "1.66.1",
     "prettier": "^3.10.3"
   }
 }

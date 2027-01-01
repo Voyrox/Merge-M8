@@ -17,9 +17,12 @@ The report leads with review priorities and shows the diff size and requested re
 <details>
 <summary>See a live pull request screenshot</summary>
 
+<!-- live-report-screenshot:start -->
+
 ![Merge M8 report on pull request #22 with the changed-file walkthrough expanded](./assets/live-pr-walkthrough.png)
 
 [Open the original GitHub comment](https://github.com/Voyrox/Merge-M8/pull/22#issuecomment-8188407573).
+<!-- live-report-screenshot:end -->
 
 </details>
 
@@ -100,3 +103,17 @@ bun run lint
 bun run format
 bun run test
 ```
+
+### Refresh the README screenshots
+
+```sh
+bun run screenshots
+```
+
+This installs Playwright Chromium if needed and renders the light and dark previews from the current report code. To also capture a public GitHub report with its walkthrough expanded and update the README's source link, pass the report comment's permalink:
+
+```sh
+bun run screenshots --comment 'https://github.com/Voyrox/Merge-M8/pull/22#issuecomment-8188407573'
+```
+
+The command updates files locally. Review the changes before committing the images and README.
